@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Me - Safety Knowledge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .subject-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .subject-card {
+            background: linear-gradient(145deg, #f0f0f0, #ffffff);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .subject-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(145deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .subject-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .subject-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .subject-description {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .quiz-container {
+            display: none;
+            text-align: left;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            height: 8px;
+            width: 200px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .answers {
+            display: grid;
+            gap: 15px;
+        }
+
+        .answer-option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .answer-option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .answer-option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .answer-option.correct {
+            border-color: #4CAF50;
+            background: #4CAF50;
+            color: white;
+        }
+
+        .answer-option.incorrect {
+            border-color: #f44336;
+            background: #f44336;
+            color: white;
+        }
+
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            background: linear-gradient(145deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .results-container {
+            display: none;
+            text-align: center;
+        }
+
+        .score-display {
+            background: linear-gradient(145deg, #4CAF50, #45a049);
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .score-number {
+            font-size: 4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .score-text {
+            font-size: 1.5em;
+        }
+
+        .result-breakdown {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .subject-selection {
+                grid-template-columns: 1fr;
+            }
+            
+            .quiz-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .progress-bar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Main Menu -->
+        <div id="mainMenu">
+            <div class="logo">🧠 Quiz Me</div>
+            <div class="subtitle">Test Your Safety Knowledge</div>
+            
+            <div class="subject-selection">
+                <div class="subject-card" data-subject="cybersecurity">
+                    <div class="subject-icon">🔒</div>
+                    <div class="subject-title">Cybersecurity</div>
+                    <div class="subject-description">Digital security and online safety</div>
+                </div>
+                
+                <div class="subject-card" data-subject="work-safety">
+                    <div class="subject-icon">⚠️</div>
+                    <div class="subject-title">Work Safety</div>
+                    <div class="subject-description">Workplace safety protocols</div>
+                </div>
+                
+                <div class="subject-card" data-subject="driving-safety">
+                    <div class="subject-icon">🚗</div>
+                    <div class="subject-title">Driving Safety</div>
+                    <div class="subject-description">Road safety and traffic rules</div>
+                </div>
+                
+                <div class="subject-card" data-subject="general-safety">
+                    <div class="subject-icon">🛡️</div>
+                    <div class="subject-title">General Safety</div>
+                    <div class="subject-description">Everyday safety practices</div>
+                </div>
+            </div>
+            
+            <button class="btn" id="startQuiz" disabled>Start Quiz (15 Questions)</button>
+        </div>
+
+        <!-- Quiz Container -->
+        <div class="quiz-container" id="quizContainer">
+            <div class="quiz-header">
+                <div>
+                    <h2 id="subjectTitle">Quiz</h2>
+                    <div id="questionCounter">Question 1 of 15</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-text" id="questionText"></div>
+                <div class="answers" id="answersContainer"></div>
+            </div>
+
+            <div class="quiz-controls">
+                <button class="btn btn-secondary" id="backBtn">Back to Menu</button>
+                <button class="btn" id="nextBtn" disabled>Next Question</button>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div class="results-container" id="resultsContainer">
+            <div class="score-display">
+                <div class="score-number" id="finalScore">0</div>
+                <div class="score-text">out of 15 correct</div>
+            </div>
+            
+            <div class="result-breakdown" id="resultBreakdown"></div>
+            
+            <div style="display: flex; gap: 20px; justify-content: center;">
+                <button class="btn" id="retakeBtn">Retake Quiz</button>
+                <button class="btn btn-secondary" id="homeBtn">Back to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration - Using Google Gemini API (more browser-friendly)
+        const API_CONFIG = {
+            key: 'AIzaSyBBh_mmwrCa71RRWOCyOXQM0SPhWt-1ulw',
+            url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
+            model: 'gemini-pro'
+        };
+
+        // Expanded Question Banks - Large pools for maximum variety
+        const questionPools = {
+            cybersecurity: [
+                // Password Security
+                {
+                    question: "What makes a password strong and secure?",
+                    answers: ["At least 12 characters with mixed case, numbers, and symbols", "Your birthday and name", "A common dictionary word", "The same password for all accounts"],
+                    correct: 0
+                },
+                {
+                    question: "How often should you change your passwords?",
+                    answers: ["Never", "Only if compromised or required by policy", "Every day", "Once a decade"],
+                    correct: 1
+                },
+                {
+                    question: "What is the safest way to store passwords?",
+                    answers: ["Write them on sticky notes", "Use a reputable password manager", "Save them in browser without master password", "Memorize all of them"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if you suspect your password has been compromised?",
+                    answers: ["Wait and see", "Change it immediately and check for unauthorized access", "Use it one more time to be sure", "Tell all your friends"],
+                    correct: 1
+                },
+
+                // Phishing and Social Engineering
+                {
+                    question: "What is phishing?",
+                    answers: ["A type of malware", "Fraudulent attempts to obtain sensitive information", "A network security protocol", "A type of encryption"],
+                    correct: 1
+                },
+                {
+                    question: "How can you identify a phishing email?",
+                    answers: ["It has perfect grammar", "Suspicious sender, urgent language, requests for personal info", "It comes from known contacts only", "It has no attachments"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do with suspicious emails?",
+                    answers: ["Click links to investigate", "Forward to friends for opinions", "Delete and report to IT security", "Reply asking for verification"],
+                    correct: 2
+                },
+                {
+                    question: "What is spear phishing?",
+                    answers: ["General phishing emails", "Targeted phishing attacks on specific individuals", "Fishing with spears", "A type of antivirus software"],
+                    correct: 1
+                },
+                {
+                    question: "What information should you never provide via email?",
+                    answers: ["Your favorite color", "Passwords, SSN, credit card details", "Your job title", "The weather"],
+                    correct: 1
+                },
+
+                // Software and Updates
+                {
+                    question: "Why are software updates important for security?",
+                    answers: ["They make software slower", "They patch security vulnerabilities", "They add unwanted features", "They cost money"],
+                    correct: 1
+                },
+                {
+                    question: "When should you install security updates?",
+                    answers: ["Never", "Only when convenient", "As soon as possible after testing", "Once a year only"],
+                    correct: 2
+                },
+                {
+                    question: "What is zero-day vulnerability?",
+                    answers: ["A vulnerability known for zero days", "A security flaw unknown to vendors", "Free security software", "A type of password"],
+                    correct: 1
+                },
+                {
+                    question: "Should you enable automatic updates?",
+                    answers: ["Never", "Yes, for security patches with testing procedures", "Only for games", "Only on weekends"],
+                    correct: 1
+                },
+
+                // Network Security
+                {
+                    question: "What is a VPN and why use it?",
+                    answers: ["Very Personal Network for gaming", "Virtual Private Network for secure connections", "Virus Protection Network", "Video Playback Network"],
+                    correct: 1
+                },
+                {
+                    question: "Is public Wi-Fi safe for online banking?",
+                    answers: ["Yes, always safe", "No, avoid sensitive activities on public Wi-Fi", "Only on weekends", "Only with antivirus"],
+                    correct: 1
+                },
+                {
+                    question: "What should you check before connecting to Wi-Fi?",
+                    answers: ["Nothing, just connect", "Verify network name and use VPN if needed", "Password complexity only", "Number of users"],
+                    correct: 1
+                },
+                {
+                    question: "What is a firewall?",
+                    answers: ["A wall that prevents fires", "Network security system that monitors traffic", "A type of malware", "A password manager"],
+                    correct: 1
+                },
+
+                // Authentication
+                {
+                    question: "What is two-factor authentication (2FA)?",
+                    answers: ["Using two passwords", "Extra security layer requiring second verification", "Having two user accounts", "Two different browsers"],
+                    correct: 1
+                },
+                {
+                    question: "Which is the most secure 2FA method?",
+                    answers: ["SMS text messages", "Authenticator apps or hardware tokens", "Email codes", "Security questions"],
+                    correct: 1
+                },
+                {
+                    question: "Should you enable 2FA on important accounts?",
+                    answers: ["No, it's inconvenient", "Yes, especially for email, banking, and work accounts", "Only for work", "Only if required"],
+                    correct: 1
+                },
+
+                // Malware and Threats
+                {
+                    question: "What is malware?",
+                    answers: ["Good software", "Malicious software designed to harm systems", "Software updates", "Free applications"],
+                    correct: 1
+                },
+                {
+                    question: "What is ransomware?",
+                    answers: ["Free software", "Malware that encrypts files and demands payment", "A security tool", "A backup solution"],
+                    correct: 1
+                },
+                {
+                    question: "How does malware typically spread?",
+                    answers: ["Through secure websites only", "Email attachments, downloads, infected USB drives", "Only through phone calls", "Through printed documents"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if you suspect malware infection?",
+                    answers: ["Ignore it", "Disconnect from internet and run security scan", "Share files with others", "Restart and hope it goes away"],
+                    correct: 1
+                },
+                {
+                    question: "How can you prevent malware infections?",
+                    answers: ["Click on all links", "Use updated antivirus, avoid suspicious downloads", "Disable all security features", "Only use Internet Explorer"],
+                    correct: 1
+                },
+
+                // Data Protection
+                {
+                    question: "What is data encryption?",
+                    answers: ["Making data slower", "Converting data into unreadable format", "Deleting data permanently", "Copying data multiple times"],
+                    correct: 1
+                },
+                {
+                    question: "When should you encrypt sensitive data?",
+                    answers: ["Never", "Always, especially when storing or transmitting", "Only on Tuesdays", "Only for small files"],
+                    correct: 1
+                },
+                {
+                    question: "What is a data breach?",
+                    answers: ["Successful data backup", "Unauthorized access to sensitive information", "Data compression", "Software update"],
+                    correct: 1
+                },
+                {
+                    question: "How should you handle confidential information?",
+                    answers: ["Share freely", "Encrypt, limit access, follow company policies", "Post on social media", "Email to everyone"],
+                    correct: 1
+                },
+
+                // Safe Browsing
+                {
+                    question: "How can you identify a secure website?",
+                    answers: ["It has many ads", "HTTPS protocol and valid security certificate", "It loads quickly", "Bright colors"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do before downloading software?",
+                    answers: ["Download from any site", "Verify source reputation and scan for malware", "Click the first result", "Download everything at once"],
+                    correct: 1
+                },
+                {
+                    question: "What are browser cookies?",
+                    answers: ["Edible treats", "Small data files stored by websites", "Computer viruses", "Email attachments"],
+                    correct: 1
+                },
+                {
+                    question: "Should you accept all website cookies?",
+                    answers: ["Yes, always accept all", "Review and only accept necessary ones", "Never accept any", "Only on weekends"],
+                    correct: 1
+                },
+
+                // Mobile Security
+                {
+                    question: "How should you secure your mobile device?",
+                    answers: ["No security needed", "Use lock screen, keep OS updated, install apps from official stores", "Share with everyone", "Never update"],
+                    correct: 1
+                },
+                {
+                    question: "Is it safe to use public charging stations?",
+                    answers: ["Always safe", "Use with caution, prefer your own charger or power bank", "Only for emergencies", "Only at airports"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if your phone is stolen?",
+                    answers: ["Nothing", "Remotely wipe device and change all passwords", "Buy a new one immediately", "Wait for it to return"],
+                    correct: 1
+                },
+
+                // Additional Security Concepts
+                {
+                    question: "What is the principle of least privilege?",
+                    answers: ["Give everyone full access", "Give users minimum access needed for their role", "Remove all access rights", "Only executives get privileges"],
+                    correct: 1
+                },
+                {
+                    question: "What is social engineering in cybersecurity?",
+                    answers: ["Building social networks", "Manipulating people to reveal information", "Engineering social media", "Creating user accounts"],
+                    correct: 1
+                },
+                {
+                    question: "How often should you backup important data?",
+                    answers: ["Never", "Regularly according to a schedule", "Only when you remember", "Once in a lifetime"],
+                    correct: 1
+                },
+                {
+                    question: "What is endpoint security?",
+                    answers: ["Protecting individual devices on a network", "Securing only servers", "Protecting websites only", "Email security only"],
+                    correct: 0
+                },
+                {
+                    question: "What should you do with USB drives from unknown sources?",
+                    answers: ["Use immediately", "Scan for malware before use", "Share with colleagues", "Format without checking"],
+                    correct: 1
+                }
+            ],
+            
+            "work-safety": [
+                // Personal Protective Equipment (PPE)
+                {
+                    question: "What does PPE stand for?",
+                    answers: ["Personal Protective Equipment", "Private Property Entry", "Professional Practice Evaluation", "Public Protection Emergency"],
+                    correct: 0
+                },
+                {
+                    question: "When should you wear safety glasses?",
+                    answers: ["Only when convenient", "When there's risk of eye injury from particles or chemicals", "Only in bright sunlight", "Never, they're uncomfortable"],
+                    correct: 1
+                },
+                {
+                    question: "What type of footwear is required in construction areas?",
+                    answers: ["Sneakers", "Steel-toed safety boots", "Sandals", "Any comfortable shoes"],
+                    correct: 1
+                },
+                {
+                    question: "When should hard hats be worn?",
+                    answers: ["Only by supervisors", "In areas with overhead hazards", "Only when it's sunny", "Never, they're too heavy"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if your PPE is damaged?",
+                    answers: ["Use it anyway", "Report it and replace immediately", "Repair it with tape", "Share with a coworker"],
+                    correct: 1
+                },
+
+                // Tool Safety
+                {
+                    question: "What should you do before using any power tool?",
+                    answers: ["Start using immediately", "Read instructions and inspect the tool", "Ask someone else to use it", "Use without safety gear"],
+                    correct: 1
+                },
+                {
+                    question: "How should power tools be stored?",
+                    answers: ["Anywhere convenient", "In designated areas, clean and secure", "Outside in the weather", "Plugged in and ready"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if a tool is malfunctioning?",
+                    answers: ["Keep using it carefully", "Stop use immediately and report it", "Try to fix it yourself", "Give it to a new employee"],
+                    correct: 1
+                },
+                {
+                    question: "Who should operate specialized machinery?",
+                    answers: ["Anyone available", "Only trained and authorized personnel", "The newest employee", "Whoever wants to try"],
+                    correct: 1
+                },
+                {
+                    question: "What's the first step before using electrical tools?",
+                    answers: ["Plug them in", "Inspect cords and connections for damage", "Find the on switch", "Ask for help"],
+                    correct: 1
+                },
+
+                // Chemical Safety
+                {
+                    question: "How should chemicals be stored in the workplace?",
+                    answers: ["All mixed together", "In proper containers with clear labels", "In any available space", "Without labels to save time"],
+                    correct: 1
+                },
+                {
+                    question: "What is a Safety Data Sheet (SDS)?",
+                    answers: ["A work schedule", "Document with chemical hazard information", "Employee handbook", "Maintenance log"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do before handling chemicals?",
+                    answers: ["Handle immediately", "Read SDS and wear appropriate PPE", "Taste test for safety", "Mix them together"],
+                    correct: 1
+                },
+                {
+                    question: "How should chemical spills be cleaned?",
+                    answers: ["With bare hands", "Using proper cleanup procedures and PPE", "By washing with water only", "Leave for others to clean"],
+                    correct: 1
+                },
+                {
+                    question: "What information must be on chemical labels?",
+                    answers: ["Just the color", "Chemical name, hazards, and precautions", "Only the price", "Manufacturing date only"],
+                    correct: 1
+                },
+
+                // Lifting and Ergonomics
+                {
+                    question: "What's the proper way to lift heavy objects?",
+                    answers: ["Lift with your back", "Lift with your legs, keep back straight", "Lift quickly and forcefully", "Always lift alone"],
+                    correct: 1
+                },
+                {
+                    question: "What's the maximum weight one person should lift alone?",
+                    answers: ["Unlimited", "Follow company guidelines and personal limits", "100 pounds always", "Whatever feels comfortable"],
+                    correct: 1
+                },
+                {
+                    question: "How should you set up a workstation to prevent strain?",
+                    answers: ["Any way is fine", "Adjust height, position, and lighting ergonomically", "As high as possible", "As low as possible"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if you feel strain or pain while working?",
+                    answers: ["Ignore it", "Stop and report it, adjust technique", "Work faster", "Take pain medication and continue"],
+                    correct: 1
+                },
+                {
+                    question: "How often should you take breaks during repetitive work?",
+                    answers: ["Never", "Regularly as recommended by ergonomic guidelines", "Only when exhausted", "Once per day"],
+                    correct: 1
+                },
+
+                // Emergency Procedures
+                {
+                    question: "What should you do if you witness an accident at work?",
+                    answers: ["Ignore it", "Ensure safety, provide aid if trained, report immediately", "Take photos first", "Continue working"],
+                    correct: 1
+                },
+                {
+                    question: "Who should you notify in case of a workplace emergency?",
+                    answers: ["No one", "Emergency services and designated safety personnel", "Only your friends", "Just your supervisor later"],
+                    correct: 1
+                },
+                {
+                    question: "What's the first step in workplace emergency response?",
+                    answers: ["Run immediately", "Assess the situation and ensure personal safety", "Call home", "Take equipment with you"],
+                    correct: 1
+                },
+                {
+                    question: "Where should emergency evacuation routes be posted?",
+                    answers: ["Nowhere", "Clearly visible throughout the workplace", "Only in offices", "In storage areas only"],
+                    correct: 1
+                },
+                {
+                    question: "How often should emergency drills be conducted?",
+                    answers: ["Never", "Regularly as required by safety regulations", "Only after incidents", "Once per decade"],
+                    correct: 1
+                },
+
+                // Hazard Recognition
+                {
+                    question: "What should you do if you notice a safety hazard?",
+                    answers: ["Ignore it", "Report it immediately to proper authorities", "Fix it yourself without training", "Tell coworkers to avoid it"],
+                    correct: 1
+                },
+                {
+                    question: "What are common workplace hazards?",
+                    answers: ["Only fires", "Slips, chemicals, electrical, machinery, ergonomic", "Just loud noises", "Only in certain industries"],
+                    correct: 1
+                },
+                {
+                    question: "How should blocked emergency exits be handled?",
+                    answers: ["Leave them blocked", "Clear immediately and report", "Mark with a sign", "Use as storage"],
+                    correct: 1
+                },
+                {
+                    question: "What makes a workspace unsafe?",
+                    answers: ["Good lighting", "Poor housekeeping, inadequate training, faulty equipment", "Proper ventilation", "Safety equipment"],
+                    correct: 1
+                },
+                {
+                    question: "When should safety inspections occur?",
+                    answers: ["Never", "Regularly scheduled and after incidents", "Only when required", "Once per year maximum"],
+                    correct: 1
+                },
+
+                // Training and Communication
+                {
+                    question: "What's the purpose of safety training?",
+                    answers: ["Waste time", "Prevent accidents and ensure proper procedures", "Meet legal minimums only", "Make work slower"],
+                    correct: 1
+                },
+                {
+                    question: "Who should receive safety training?",
+                    answers: ["Only new employees", "All employees relevant to their work", "Only supervisors", "No one needs training"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if you don't understand safety procedures?",
+                    answers: ["Guess and proceed", "Ask supervisor or safety officer for clarification", "Do what others do", "Skip the procedure"],
+                    correct: 1
+                },
+                {
+                    question: "How should safety information be communicated?",
+                    answers: ["Only verbally", "Multiple methods: signs, training, meetings, written", "Only through email", "Not at all"],
+                    correct: 1
+                },
+                {
+                    question: "When should safety meetings be held?",
+                    answers: ["Never", "Regularly as scheduled and as needed", "Only after accidents", "When convenient for management"],
+                    correct: 1
+                },
+
+                // Specific Work Environments
+                {
+                    question: "What precautions are needed for confined space entry?",
+                    answers: ["None needed", "Permits, air testing, safety equipment, attendant", "Just bring a flashlight", "Enter quickly"],
+                    correct: 1
+                },
+                {
+                    question: "What is lockout/tagout for?",
+                    answers: ["Saving energy", "Preventing accidental equipment startup during maintenance", "Marking broken items", "Employee scheduling"],
+                    correct: 1
+                },
+                {
+                    question: "How should scaffolding be inspected?",
+                    answers: ["Never inspect", "Before each use by competent person", "Only when it looks bad", "Once when installed"],
+                    correct: 1
+                },
+                {
+                    question: "What's required for working at heights?",
+                    answers: ["Nothing special", "Fall protection systems and training", "Just be careful", "Work quickly"],
+                    correct: 1
+                },
+                {
+                    question: "How should electrical work be performed?",
+                    answers: ["By anyone", "Only by qualified electricians with proper safety procedures", "While equipment is energized", "Without PPE"],
+                    correct: 1
+                },
+
+                // Health and Wellness
+                {
+                    question: "What should you do if you feel unwell at work?",
+                    answers: ["Keep working", "Report to supervisor and seek medical attention if needed", "Take medication and continue", "Go home without telling anyone"],
+                    correct: 1
+                },
+                {
+                    question: "How should workplace noise exposure be managed?",
+                    answers: ["Ignore it", "Use hearing protection and limit exposure time", "Turn up music", "Get used to it"],
+                    correct: 1
+                },
+                {
+                    question: "What's important about workplace air quality?",
+                    answers: ["Not important", "Proper ventilation and monitoring of hazardous substances", "Only temperature matters", "Windows should be closed"],
+                    correct: 1
+                },
+                {
+                    question: "How should repetitive strain injuries be prevented?",
+                    answers: ["Work faster", "Proper ergonomics, breaks, and technique", "Ignore early symptoms", "Use more force"],
+                    correct: 1
+                }
+            ],
+            
+            "driving-safety": [
+                {
+                    question: "What should you do at a yellow traffic light?",
+                    answers: ["Speed up", "Stop safely if possible", "Continue at same speed", "Honk your horn"],
+                    correct: 1
+                },
+                {
+                    question: "What is the safe following distance in normal conditions?",
+                    answers: ["1 second", "2 seconds", "3-4 seconds", "10 seconds"],
+                    correct: 2
+                },
+                {
+                    question: "When should you use your turn signals?",
+                    answers: ["Only when turning left", "Before changing lanes or turning", "Only on highways", "Never"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if your car breaks down on the highway?",
+                    answers: ["Stay in the car", "Pull over safely, turn on hazards, exit away from traffic", "Keep driving slowly", "Stop in the middle of the road"],
+                    correct: 1
+                },
+                {
+                    question: "What is the most dangerous type of distracted driving?",
+                    answers: ["Eating", "Texting", "Talking to passengers", "Adjusting mirrors"],
+                    correct: 1
+                },
+                {
+                    question: "How should you approach a four-way stop?",
+                    answers: ["Speed through", "Stop, yield to the right, proceed when safe", "Honk and go", "Roll through slowly"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do in heavy rain?",
+                    answers: ["Drive faster", "Slow down and increase following distance", "Use cruise control", "Turn off headlights"],
+                    correct: 1
+                },
+                {
+                    question: "When should you check your blind spots?",
+                    answers: ["Never", "Only when parking", "Before changing lanes or merging", "Only in reverse"],
+                    correct: 2
+                },
+                {
+                    question: "What is hydroplaning?",
+                    answers: ["Flying over water", "Loss of tire contact with road due to water", "A driving technique", "Using a boat"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if you're being tailgated?",
+                    answers: ["Brake suddenly", "Speed up", "Allow the vehicle to pass safely", "Make sudden moves"],
+                    correct: 2
+                },
+                {
+                    question: "How often should you check your mirrors?",
+                    answers: ["Never", "Once per trip", "Every 5-8 seconds", "Only when turning"],
+                    correct: 2
+                },
+                {
+                    question: "What should you do at a school zone?",
+                    answers: ["Drive normally", "Reduce speed and watch for children", "Honk frequently", "Speed up to get through quickly"],
+                    correct: 1
+                },
+                {
+                    question: "When is it safe to use a cell phone while driving?",
+                    answers: ["At red lights", "On highways only", "When using hands-free devices legally", "Never"],
+                    correct: 2
+                },
+                {
+                    question: "What should you do if you miss your exit?",
+                    answers: ["Reverse on the highway", "Continue to the next exit", "Cut across multiple lanes", "Stop and back up"],
+                    correct: 1
+                },
+                {
+                    question: "How should you handle road rage from other drivers?",
+                    answers: ["Respond aggressively", "Stay calm, don't engage, report if necessary", "Speed up", "Make gestures"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do before starting your car?",
+                    answers: ["Just start driving", "Adjust mirrors, seat, check surroundings", "Honk the horn", "Turn on radio"],
+                    correct: 1
+                },
+                {
+                    question: "When should you use your headlights?",
+                    answers: ["Only at night", "During low visibility conditions and at night", "Never in the day", "Only in tunnels"],
+                    correct: 1
+                },
+                {
+                    question: "What is the safest lane position on a multi-lane highway?",
+                    answers: ["Far left lane", "Far right lane", "Middle lane for through traffic", "Any lane"],
+                    correct: 2
+                },
+                {
+                    question: "What should you do if your brakes fail?",
+                    answers: ["Panic", "Pump brakes, use emergency brake, steer to safety", "Speed up", "Turn off engine immediately"],
+                    correct: 1
+                },
+                {
+                    question: "How should you park on a hill?",
+                    answers: ["However is convenient", "Turn wheels toward curb (downhill) or away (uphill)", "Leave in neutral", "Don't use parking brake"],
+                    correct: 1
+                }
+            ],
+            
+            "general-safety": [
+                {
+                    question: "What should you do first in case of a fire?",
+                    answers: ["Fight the fire", "Evacuate safely and call emergency services", "Take photos", "Save belongings"],
+                    correct: 1
+                },
+                {
+                    question: "How often should smoke detector batteries be changed?",
+                    answers: ["Never", "When they stop working", "At least once a year", "Every 5 years"],
+                    correct: 2
+                },
+                {
+                    question: "What is the universal sign for choking?",
+                    answers: ["Waving hands", "Hands clutching the throat", "Pointing up", "Lying down"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if you smell gas in your home?",
+                    answers: ["Light a match to see", "Turn on lights", "Leave immediately and call gas company", "Open windows only"],
+                    correct: 2
+                },
+                {
+                    question: "How should you use a ladder safely?",
+                    answers: ["Place it anywhere", "Follow 4:1 rule, maintain three points of contact", "Lean it against windows", "Use it in windy conditions"],
+                    correct: 1
+                },
+                {
+                    question: "What should be in a basic first aid kit?",
+                    answers: ["Only bandages", "Bandages, antiseptic, pain relievers, emergency numbers", "Food and water", "Tools and hardware"],
+                    correct: 1
+                },
+                {
+                    question: "How should you handle a suspected spinal injury?",
+                    answers: ["Move the person immediately", "Keep the person still and call for help", "Lift them up", "Give them water"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do during an earthquake?",
+                    answers: ["Run outside immediately", "Drop, cover, and hold on", "Stand in doorways", "Drive away quickly"],
+                    correct: 1
+                },
+                {
+                    question: "How can you prevent slips and falls at home?",
+                    answers: ["Ignore spills", "Keep walkways clear and clean up spills", "Remove all lighting", "Use only carpets"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if someone is having a heart attack?",
+                    answers: ["Give them water", "Call emergency services and start CPR if trained", "Make them walk", "Give them food"],
+                    correct: 1
+                },
+                {
+                    question: "How should chemicals be stored at home?",
+                    answers: ["All together", "In original containers, away from children", "In the kitchen", "Mixed with food"],
+                    correct: 1
+                },
+                {
+                    question: "What is the safest way to use electrical appliances?",
+                    answers: ["Use with wet hands", "Keep away from water, check for damage", "Use damaged cords", "Overload outlets"],
+                    correct: 1
+                },
+                {
+                    question: "How should you prepare for a power outage?",
+                    answers: ["Do nothing", "Have flashlights, batteries, water, and food ready", "Light candles everywhere", "Open all refrigerators"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if you're caught in a severe thunderstorm?",
+                    answers: ["Stand under trees", "Seek shelter indoors, avoid water and metal", "Use electronic devices", "Go to high ground"],
+                    correct: 1
+                },
+                {
+                    question: "How should you handle a kitchen grease fire?",
+                    answers: ["Use water", "Turn off heat, cover with lid, use baking soda", "Blow on it", "Move the pan"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if you're lost in the wilderness?",
+                    answers: ["Keep walking randomly", "Stay put, signal for help, conserve energy", "Panic", "Split up from others"],
+                    correct: 1
+                },
+                {
+                    question: "How can you prevent carbon monoxide poisoning?",
+                    answers: ["Ignore detectors", "Install CO detectors, maintain heating systems", "Block all ventilation", "Use generators indoors"],
+                    correct: 1
+                },
+                {
+                    question: "What should you do if you cut yourself badly?",
+                    answers: ["Remove any objects", "Apply direct pressure and seek medical help", "Put ice on it", "Ignore small cuts"],
+                    correct: 1
+                },
+                {
+                    question: "How should you react to a bee sting if you're not allergic?",
+                    answers: ["Squeeze the area", "Remove stinger, clean area, apply cold compress", "Ignore it completely", "Use heat"],
+                    correct: 1
+                },
+                {
+                    question: "What is the most important rule of swimming safety?",
+                    answers: ["Always swim alone", "Never swim near lifeguards", "Never swim alone, know your limits", "Swim in any weather"],
+                    correct: 2
+                }
+            ]
+        };
+
+        let currentSubject = '';
+        let currentQuiz = [];
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let score = 0;
+
+        // DOM elements
+        const mainMenu = document.getElementById('mainMenu');
+        const quizContainer = document.getElementById('quizContainer');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const subjectCards = document.querySelectorAll('.subject-card');
+        const startQuizBtn = document.getElementById('startQuiz');
+        const subjectTitle = document.getElementById('subjectTitle');
+        const questionCounter = document.getElementById('questionCounter');
+        const progressFill = document.getElementById('progressFill');
+        const questionText = document.getElementById('questionText');
+        const answersContainer = document.getElementById('answersContainer');
+        const nextBtn = document.getElementById('nextBtn');
+        const backBtn = document.getElementById('backBtn');
+        const finalScore = document.getElementById('finalScore');
+        const resultBreakdown = document.getElementById('resultBreakdown');
+        const retakeBtn = document.getElementById('retakeBtn');
+        const homeBtn = document.getElementById('homeBtn');
+
+        // Subject selection
+        subjectCards.forEach(card => {
+            card.addEventListener('click', () => {
+                subjectCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                currentSubject = card.dataset.subject;
+                startQuizBtn.disabled = false;
+            });
+        });
+
+        // Enhanced Question Generation - Creates unique combinations from templates
+        function generateDynamicQuestions(subject) {
+            const templates = {
+                cybersecurity: [
+                    {
+                        template: "What is the best practice for {action} when dealing with {context}?",
+                        variations: {
+                            action: ["password creation", "email verification", "software updates", "data backup"],
+                            context: ["suspicious emails", "public Wi-Fi", "online banking", "social media"]
+                        },
+                        answers: [
+                            "Follow security protocols and verify sources",
+                            "Ignore security warnings", 
+                            "Use the same password everywhere",
+                            "Trust all sources automatically"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        template: "When you encounter {threat} on your device, what should be your {priority}?",
+                        variations: {
+                            threat: ["malware", "phishing attempts", "ransomware", "suspicious downloads"],
+                            priority: ["first action", "immediate response", "main concern", "primary step"]
+                        },
+                        answers: [
+                            "Continue normal operations",
+                            "Disconnect and scan immediately",
+                            "Share with others",
+                            "Ignore if it seems minor"
+                        ],
+                        correct: 1
+                    }
+                ],
+                "work-safety": [
+                    {
+                        template: "Before operating {equipment} in a {environment}, what is essential?",
+                        variations: {
+                            equipment: ["power tools", "machinery", "vehicles", "lifting equipment"],
+                            environment: ["construction site", "factory floor", "warehouse", "outdoor worksite"]
+                        },
+                        answers: [
+                            "Start immediately to save time",
+                            "Read safety procedures and wear PPE",
+                            "Ask others to do it instead",
+                            "Use without inspection"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        template: "If you notice {hazard} in your {workplace}, what is the correct procedure?",
+                        variations: {
+                            hazard: ["chemical spills", "equipment damage", "unsafe conditions", "blocked exits"],
+                            workplace: ["office", "workshop", "construction area", "laboratory"]
+                        },
+                        answers: [
+                            "Clean it up yourself immediately",
+                            "Report it and follow safety protocols",
+                            "Leave it for the next shift",
+                            "Put up a small warning sign"
+                        ],
+                        correct: 1
+                    }
+                ],
+                "driving-safety": [
+                    {
+                        template: "When driving in {conditions}, how should you adjust your {behavior}?",
+                        variations: {
+                            conditions: ["heavy rain", "fog", "snow", "construction zones"],
+                            behavior: ["speed", "following distance", "lane changes", "braking"]
+                        },
+                        answers: [
+                            "Drive faster to get through quickly",
+                            "Reduce speed and increase following distance",
+                            "Use cruise control more",
+                            "Follow closer to see better"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        template: "At a {intersection} with {situation}, what is the safest approach?",
+                        variations: {
+                            intersection: ["four-way stop", "traffic light", "roundabout", "merge point"],
+                            situation: ["heavy traffic", "poor visibility", "pedestrians present", "emergency vehicles"]
+                        },
+                        answers: [
+                            "Rush through quickly",
+                            "Stop, observe, and proceed safely",
+                            "Honk and continue",
+                            "Assume others will stop"
+                        ],
+                        correct: 1
+                    }
+                ],
+                "general-safety": [
+                    {
+                        template: "In case of a {emergency} at {location}, what is your first priority?",
+                        variations: {
+                            emergency: ["fire", "medical emergency", "gas leak", "severe weather"],
+                            location: ["home", "workplace", "public space", "outdoors"]
+                        },
+                        answers: [
+                            "Take photos for documentation",
+                            "Ensure personal safety and call for help",
+                            "Try to fix the problem yourself",
+                            "Wait to see if it gets worse"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        template: "When preparing for {disaster} in your {area}, what should you prioritize?",
+                        variations: {
+                            disaster: ["power outages", "natural disasters", "water emergencies", "extreme weather"],
+                            area: ["neighborhood", "building", "region", "community"]
+                        },
+                        answers: [
+                            "Stock up on entertainment",
+                            "Prepare emergency supplies and evacuation plan",
+                            "Assume authorities will handle everything",
+                            "Only prepare if warnings are issued"
+                        ],
+                        correct: 1
+                    }
+                ]
+            };
+
+            // Add the original static questions to the mix
+            const staticQuestions = questionPools[subject] || [];
+            
+            // Generate questions from templates
+            const templateQuestions = [];
+            const subjectTemplates = templates[subject] || [];
+            
+            subjectTemplates.forEach(template => {
+                // Generate multiple variations from each template
+                for (let i = 0; i < 3; i++) {
+                    let question = template.template;
+                    let usedVariations = {};
+                    
+                    // Replace placeholders with random variations
+                    Object.keys(template.variations).forEach(placeholder => {
+                        const options = template.variations[placeholder];
+                        const randomChoice = options[Math.floor(Math.random() * options.length)];
+                        question = question.replace(`{${placeholder}}`, randomChoice);
+                        usedVariations[placeholder] = randomChoice;
+                    });
+                    
+                    templateQuestions.push({
+                        question: question,
+                        answers: [...template.answers],
+                        correct: template.correct,
+                        generated: true
+                    });
+                }
+            });
+            
+            // Combine static and template-generated questions
+            const allQuestions = [...staticQuestions, ...templateQuestions];
+            
+            // Randomly select 15 questions
+            const selectedQuestions = [];
+            const usedIndices = new Set();
+            
+            while (selectedQuestions.length < 15 && selectedQuestions.length < allQuestions.length) {
+                const randomIndex = Math.floor(Math.random() * allQuestions.length);
+                if (!usedIndices.has(randomIndex)) {
+                    usedIndices.add(randomIndex);
+                    selectedQuestions.push({...allQuestions[randomIndex]});
+                }
+            }
+            
+            return selectedQuestions;
+        }
+
+        async function generateQuestionsWithAI(subject) {
+            try {
+                // Show loading state
+                startQuizBtn.textContent = 'Generating Questions...';
+                startQuizBtn.disabled = true;
+
+                console.log('Starting AI question generation for:', subject);
+
+                const subjectMap = {
+                    'cybersecurity': 'cybersecurity and digital safety',
+                    'work-safety': 'workplace safety and occupational health',
+                    'driving-safety': 'driving safety and road traffic rules',
+                    'general-safety': 'general safety and emergency preparedness'
+                };
+
+                const prompt = `Generate exactly 15 multiple choice questions about ${subjectMap[subject]}. 
+
+Each question should:
+- Be practical and educational
+- Have exactly 4 answer options
+- Have one clearly correct answer
+- Be appropriate for safety training
+
+Return ONLY a valid JSON array in this exact format:
+[
+  {
+    "question": "Question text here?",
+    "answers": ["Option A", "Option B", "Option C", "Option D"],
+    "correct": 0
+  }
+]
+
+The "correct" field should be the index (0-3) of the correct answer.
+Make sure questions are varied and cover different aspects of ${subjectMap[subject]}.`;
+
+                console.log('Making API request to Google Gemini');
+
+                const response = await fetch(`${API_CONFIG.url}?key=${API_CONFIG.key}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: prompt
+                            }]
+                        }],
+                        generationConfig: {
+                            temperature: 0.8,
+                            maxOutputTokens: 3000
+                        }
+                    })
+                });
+
+                console.log('API Response status:', response.status);
+
+                if (!response.ok) {
+                    const errorData = await response.text();
+                    console.error('API Error Response:', errorData);
+                    throw new Error(`API Error ${response.status}: ${errorData}`);
+                }
+
+                const data = await response.json();
+                console.log('API Response data:', data);
+                
+                if (!data.candidates || !data.candidates[0] || !data.candidates[0].content || !data.candidates[0].content.parts) {
+                    throw new Error('Invalid API response structure');
+                }
+
+                const content = data.candidates[0].content.parts[0].text;
+                console.log('AI Generated content:', content);
+                
+                // Clean up the content (remove markdown code blocks if present)
+                let cleanContent = content;
+                if (content.includes('```json')) {
+                    cleanContent = content.replace(/```json\n?/g, '').replace(/\n?```/g, '');
+                } else if (content.includes('```')) {
+                    cleanContent = content.replace(/```\n?/g, '').replace(/\n?```/g, '');
+                }
+                
+                // Parse the JSON response
+                let questions;
+                try {
+                    questions = JSON.parse(cleanContent);
+                } catch (parseError) {
+                    console.error('JSON Parse Error:', parseError);
+                    console.log('Content that failed to parse:', cleanContent);
+                    throw new Error('Failed to parse AI response as JSON');
+                }
+                
+                // Validate the response
+                if (!Array.isArray(questions)) {
+                    throw new Error('AI response is not an array');
+                }
+                
+                if (questions.length !== 15) {
+                    console.warn(`Expected 15 questions, got ${questions.length}`);
+                    // If we got some questions but not exactly 15, we'll use what we got
+                    if (questions.length === 0) {
+                        throw new Error('No questions generated');
+                    }
+                }
+                
+                // Validate each question
+                questions.forEach((q, index) => {
+                    if (!q.question || !Array.isArray(q.answers) || q.answers.length !== 4 || 
+                        typeof q.correct !== 'number' || q.correct < 0 || q.correct > 3) {
+                        throw new Error(`Invalid question format at index ${index}: ${JSON.stringify(q)}`);
+                    }
+                });
+
+                console.log('Successfully generated', questions.length, 'questions');
+                return questions;
+
+            } catch (error) {
+                console.error('AI Generation Error Details:', error);
+                
+                // Show detailed error message
+                let errorMsg = `Failed to generate questions with AI:\n${error.message}`;
+                
+                // Add specific guidance based on error type
+                if (error.message.includes('401') || error.message.includes('403') || error.message.includes('authentication')) {
+                    errorMsg += '\n\nThis looks like an API key issue. Please check your Google API key and make sure the Generative Language API is enabled.';
+                } else if (error.message.includes('429')) {
+                    errorMsg += '\n\nRate limit exceeded. Please wait a moment and try again.';
+                } else if (error.message.includes('network') || error.message.includes('fetch')) {
+                    errorMsg += '\n\nNetwork connection issue. Please check your internet connection.';
+                }
+                
+                errorMsg += '\n\nUsing fallback questions instead.';
+                
+                alert(errorMsg);
+                
+                // Fallback to static questions
+                return generateFallbackQuestions(subject);
+            } finally {
+                // Reset button state
+                startQuizBtn.textContent = 'Start Quiz (15 Questions)';
+                startQuizBtn.disabled = false;
+            }
+        }
+
+        function generateFallbackQuestions(subject) {
+            const pool = questionPools[subject];
+            const questions = [];
+            const usedIndices = new Set();
+            
+            while (questions.length < 15 && questions.length < pool.length) {
+                const randomIndex = Math.floor(Math.random() * pool.length);
+                if (!usedIndices.has(randomIndex)) {
+                    usedIndices.add(randomIndex);
+                    questions.push({...pool[randomIndex]});
+                }
+            }
+            
+            return questions;
+        }
+
+        // Navigation
+        backBtn.addEventListener('click', () => showScreen('menu'));
+        nextBtn.addEventListener('click', nextQuestion);
+        retakeBtn.addEventListener('click', () => {
+            currentSubject = '';
+            subjectCards.forEach(c => c.classList.remove('selected'));
+            startQuizBtn.disabled = true;
+            showScreen('menu');
+        });
+        homeBtn.addEventListener('click', () => {
+            currentSubject = '';
+            subjectCards.forEach(c => c.classList.remove('selected'));
+            startQuizBtn.disabled = true;
+            showScreen('menu');
+        });
+
+        // Start quiz
+        startQuizBtn.addEventListener('click', startQuiz);
+
+        async function startQuiz() {
+            if (!currentSubject) return;
+            
+            // Show loading animation for better UX
+            startQuizBtn.textContent = 'Generating Questions...';
+            startQuizBtn.disabled = true;
+            
+            // Small delay to show loading state
+            setTimeout(() => {
+                // Reset quiz state
+                currentQuestion = 0;
+                userAnswers = [];
+                score = 0;
+                
+                // Generate dynamic questions using templates + static pool
+                currentQuiz = generateDynamicQuestions(currentSubject);
+                
+                // Set subject title
+                const subjectNames = {
+                    'cybersecurity': '🔒 Cybersecurity',
+                    'work-safety': '⚠️ Work Safety',
+                    'driving-safety': '🚗 Driving Safety',
+                    'general-safety': '🛡️ General Safety'
+                };
+                subjectTitle.textContent = subjectNames[currentSubject];
+                
+                // Reset button
+                startQuizBtn.textContent = 'Start Quiz (15 Questions)';
+                startQuizBtn.disabled = false;
+                
+                showScreen('quiz');
+                displayQuestion();
+            }, 1000); // 1 second delay for effect
+        }
+
+        function showScreen(screen) {
+            mainMenu.style.display = screen === 'menu' ? 'block' : 'none';
+            quizContainer.style.display = screen === 'quiz' ? 'block' : 'none';
+            resultsContainer.style.display = screen === 'results' ? 'block' : 'none';
+        }
+
+        function displayQuestion() {
+            const question = currentQuiz[currentQuestion];
+            
+            // Update progress
+            questionCounter.textContent = `Question ${currentQuestion + 1} of ${currentQuiz.length}`;
+            progressFill.style.width = `${((currentQuestion + 1) / currentQuiz.length) * 100}%`;
+            
+            // Display question
+            questionText.textContent = question.question;
+            
+            // Display answers
+            answersContainer.innerHTML = '';
+            question.answers.forEach((answer, index) => {
+                const answerDiv = document.createElement('div');
+                answerDiv.className = 'answer-option';
+                answerDiv.textContent = answer;
+                answerDiv.addEventListener('click', () => selectAnswer(index));
+                answersContainer.appendChild(answerDiv);
+            });
+            
+            nextBtn.disabled = true;
+            nextBtn.textContent = currentQuestion === currentQuiz.length - 1 ? 'Finish Quiz' : 'Next Question';
+        }
+
+        function selectAnswer(selectedIndex) {
+            // Remove previous selections
+            document.querySelectorAll('.answer-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Mark selected answer
+            const selectedOption = answersContainer.children[selectedIndex];
+            selectedOption.classList.add('selected');
+            
+            // Store answer
+            userAnswers[currentQuestion] = selectedIndex;
+            nextBtn.disabled = false;
+        }
+
+        function nextQuestion() {
+            // Check if answer is correct
+            const question = currentQuiz[currentQuestion];
+            const userAnswer = userAnswers[currentQuestion];
+            const isCorrect = userAnswer === question.correct;
+            
+            if (isCorrect) {
+                score++;
+            }
+            
+            // Show correct answer
+            document.querySelectorAll('.answer-option').forEach((option, index) => {
+                option.style.pointerEvents = 'none';
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === userAnswer && !isCorrect) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            // Wait a moment to show the result, then proceed
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < currentQuiz.length) {
+                    displayQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1500);
+            
+            nextBtn.disabled = true;
+        }
+
+        function showResults() {
+            finalScore.textContent = score;
+            
+            // Generate result breakdown
+            let breakdown = `<h3>Quiz Results</h3>`;
+            breakdown += `<p><strong>Subject:</strong> ${subjectTitle.textContent}</p>`;
+            breakdown += `<p><strong>Score:</strong> ${score} out of ${currentQuiz.length} (${Math.round((score/currentQuiz.length)*100)}%)</p>`;
+            
+            let performance = '';
+            const percentage = (score / currentQuiz.length) * 100;
+            if (percentage >= 90) performance = 'Excellent! 🌟';
+            else if (percentage >= 80) performance = 'Great job! 👍';
+            else if (percentage >= 70) performance = 'Good work! 👌';
+            else if (percentage >= 60) performance = 'Not bad! 📚';
+            else performance = 'Keep studying! 💪';
+            
+            breakdown += `<p><strong>Performance:</strong> ${performance}</p>`;
+            
+            // Show missed questions
+            if (score < currentQuiz.length) {
+                breakdown += `<h4>Review These Topics:</h4><ul>`;
+                currentQuiz.forEach((question, index) => {
+                    if (userAnswers[index] !== question.correct) {
+                        breakdown += `<li style="margin-bottom: 10px;"><strong>Q:</strong> ${question.question}<br>`;
+                        breakdown += `<strong>Correct Answer:</strong> ${question.answers[question.correct]}</li>`;
+                    }
+                });
+                breakdown += `</ul>`;
+            }
+            
+            resultBreakdown.innerHTML = breakdown;
+            showScreen('results');
+        }
+
+        // Initialize
+        showScreen('menu');
+    </script>
+</body>
+</html>
